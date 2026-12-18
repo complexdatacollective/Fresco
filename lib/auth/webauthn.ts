@@ -3,6 +3,7 @@ import { createHmac, hkdfSync, timingSafeEqual } from 'node:crypto';
 
 import { headers } from 'next/headers';
 
+import { ensureInstallationId } from '~/lib/installationId';
 import { getInstallationId } from '~/queries/appSettings';
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -46,10 +47,7 @@ export async function getWebAuthnConfig() {
 export async function createChallengeCookie(
   challenge: string,
 ): Promise<string> {
-  const installationId = await getInstallationId();
-  if (!installationId) {
-    throw new Error('Installation ID not configured');
-  }
+  const installationId = await ensureInstallationId();
 
   const key = deriveWebAuthnKey(installationId);
   const timestamp = Date.now().toString();

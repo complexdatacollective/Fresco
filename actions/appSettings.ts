@@ -11,13 +11,13 @@ import { addEvent } from '~/lib/activityFeed';
 import { requireApiAuth } from '~/lib/auth/guards';
 import { safeUpdateTag } from '~/lib/cache';
 import { prisma } from '~/lib/db';
+import { ensureInstallationId } from '~/lib/installationId';
 import {
   captureEvent,
   captureException,
   flushPostHog,
 } from '~/lib/posthog-server';
 import { getStorageEnvStatus } from '~/lib/storage/config';
-import { getInstallationId } from '~/queries/appSettings';
 import {
   type AppSetting,
   appSettingPreprocessedSchema,
@@ -300,10 +300,7 @@ export async function completeSetup() {
   // mark a fresh instance as configured and lock out the real operator.
   await requireApiAuth();
 
-  const installationId = await getInstallationId();
-  if (!installationId) {
-    await setAppSetting('installationId', createId());
-  }
+  const installationId = await ensureInstallationId();
   await setAppSetting('configured', true);
   after(async () => {
     await captureEvent('AppSetup', {

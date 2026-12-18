@@ -1,5 +1,18 @@
 # fresco
 
+## 4.3.4
+
+### Bug fixes
+
+- On a new deployment, creating the first account with a passkey during setup no longer fails with "Installation ID not configured".
+- Interviews started in Fresco 1, 2 or 3 but never answered can be opened again. They had been refused with "This interview could not be opened" every time their link was used.
+- On a Name Generator stage that has a maximum number of people and encrypts names, adding people quickly could go past the maximum while names were still being saved. Fresco now counts the people still being saved, and holds back further adds until there is room. If the last place's save is refused, the quick-add field keeps what was typed.
+
+### Upgrading
+
+- Upgrading Fresco now applies every database update it includes. Updates that only change stored data, without changing the database's structure, were skipped until a later release changed the structure. This release includes one: it repairs the interviews described above.
+- If a database update fails while Fresco starts, the database is left as it was, and Fresco stops with a message that names the update and the command that lets it run again.
+
 ## 4.3.3
 
 ### Bug fixes

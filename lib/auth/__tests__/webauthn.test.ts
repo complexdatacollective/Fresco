@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
@@ -11,9 +11,36 @@ vi.mock('next/headers', () => ({
   headers: vi.fn(() => new Map([['origin', 'https://fresco.example.com']])),
 }));
 
+const { store } = vi.hoisted(() => ({ store: new Map<string, string>() }));
+
 vi.mock('~/queries/appSettings', () => ({
-  getInstallationId: vi.fn().mockResolvedValue('test-installation-id'),
+  getInstallationId: vi.fn(() => Promise.resolve(store.get('installationId'))),
 }));
+
+vi.mock('~/lib/db', () => ({
+  prisma: {
+    appSettings: {
+      createMany: vi.fn(
+        async ({ data }: { data: { key: string; value: string }[] }) => {
+          for (const row of data) {
+            if (!store.has(row.key)) store.set(row.key, row.value);
+          }
+        },
+      ),
+      findUnique: vi.fn(async ({ where }: { where: { key: string } }) => {
+        const value = store.get(where.key);
+        return value === undefined ? null : { key: where.key, value };
+      }),
+    },
+  },
+}));
+
+vi.mock('~/lib/cache', () => ({ safeUpdateTag: vi.fn() }));
+
+beforeEach(() => {
+  store.clear();
+  store.set('installationId', 'test-installation-id');
+});
 
 describe('getWebAuthnConfig', () => {
   it('derives rpID and origin from the origin header', async () => {
@@ -42,6 +69,19 @@ describe('challenge cookie', () => {
 
     const result = await verifyChallengeCookie(cookieValue);
     expect(result).toBe(challenge);
+  });
+
+  it('signs a challenge before setup has stored an installation ID', async () => {
+    store.clear();
+    const { createChallengeCookie, verifyChallengeCookie } =
+      await import('../webauthn');
+
+    const cookieValue = await createChallengeCookie('first-challenge');
+
+    expect(store.get('installationId')).toEqual(expect.any(String));
+    await expect(verifyChallengeCookie(cookieValue)).resolves.toBe(
+      'first-challenge',
+    );
   });
 
   it('rejects a tampered challenge cookie', async () => {

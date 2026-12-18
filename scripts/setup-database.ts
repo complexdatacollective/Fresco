@@ -4,11 +4,18 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import { execSync, spawnSync } from 'child_process';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '~/lib/db/generated/client';
 
+import {
+  applyMigrations,
+  BASELINE_MIGRATION,
+  FailedMigrationError,
+} from './database-migrations';
 import { migrateInterviewCategoricals } from './migrate-interview-categoricals';
 import { migrateProtocolsToCompatibleVersion } from './migrate-protocols';
 
@@ -22,6 +29,10 @@ const prisma = new PrismaClient({ adapter });
 
 type TableRow = {
   table_name: string;
+};
+
+type MigrationRow = {
+  migration_name: string;
 };
 
 function checkForNeededMigrations(): boolean {
@@ -59,54 +70,73 @@ function checkForNeededMigrations(): boolean {
   throw new Error(`prisma migrate diff failed with exit code ${result.status}`);
 }
 
-/**
- * This function checks if the database is in a state where the workaround is needed.
- *
- * The workaround is needed when the database is not empty and the _prisma_migrations
- * table does not exist.
- */
-async function shouldApplyWorkaround(): Promise<boolean> {
+const MIGRATIONS_DIRECTORY = path.join(
+  import.meta.dirname,
+  '..',
+  'lib',
+  'db',
+  'migrations',
+);
+
+function listLocalMigrations(): string[] {
+  return readdirSync(MIGRATIONS_DIRECTORY, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        existsSync(
+          path.join(MIGRATIONS_DIRECTORY, entry.name, 'migration.sql'),
+        ),
+    )
+    .map((entry) => entry.name);
+}
+
+async function listTables(): Promise<string[]> {
   const tables = await prisma.$queryRaw<TableRow[]>`
     SELECT table_name
     FROM information_schema.tables
     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`;
+  return tables.map((table) => table.table_name);
+}
 
-  const databaseNotEmpty = tables.length > 0;
-  const migrationsTableExists = tables.some(
-    (table) => table.table_name === '_prisma_migrations',
-  );
+async function listAppliedMigrations(): Promise<string[]> {
+  const rows = await prisma.$queryRaw<MigrationRow[]>`
+    SELECT migration_name
+    FROM "_prisma_migrations"
+    WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`;
+  return rows.map((row) => row.migration_name);
+}
 
-  return !migrationsTableExists && databaseNotEmpty;
+async function listFailedMigrations(): Promise<string[]> {
+  const rows = await prisma.$queryRaw<MigrationRow[]>`
+    SELECT migration_name
+    FROM "_prisma_migrations"
+    WHERE finished_at IS NULL AND rolled_back_at IS NULL`;
+  return rows.map((row) => row.migration_name);
 }
 
 async function handleMigrations(): Promise<void> {
   try {
     console.log('Starting migration process...');
 
-    const applyWorkaround = await shouldApplyWorkaround();
-    console.log('Should apply workaround:', applyWorkaround);
-
-    if (applyWorkaround) {
-      console.log(
-        'Workaround needed! Running: prisma migrate resolve --applied 0_init',
-      );
-      execSync('npx prisma migrate resolve --applied 0_init', {
-        stdio: 'inherit',
-      });
-    }
-
-    const needsMigrations = checkForNeededMigrations();
-    console.log('Needs migrations:', needsMigrations);
-
-    if (needsMigrations) {
-      console.log('Running: prisma migrate deploy');
-      execSync('npx prisma migrate deploy', { stdio: 'inherit' });
-      console.log('Migrations applied successfully.');
-    } else {
-      console.log('No migrations needed.');
-    }
+    await applyMigrations({
+      listTables,
+      resolveBaseline: () =>
+        execSync(`npx prisma migrate resolve --applied ${BASELINE_MIGRATION}`, {
+          stdio: 'inherit',
+        }),
+      schemaDiffers: checkForNeededMigrations,
+      appliedMigrations: listAppliedMigrations,
+      failedMigrations: listFailedMigrations,
+      localMigrations: listLocalMigrations,
+      deploy: () => execSync('npx prisma migrate deploy', { stdio: 'inherit' }),
+      log: (message) => console.log(message),
+    });
   } catch (error) {
-    console.error('Error during migration process:', error);
+    if (error instanceof FailedMigrationError) {
+      console.error(error.message);
+    } else {
+      console.error('Error during migration process:', error);
+    }
     process.exit(1);
   }
 }
