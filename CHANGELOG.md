@@ -1,5 +1,11 @@
 # fresco
 
+## 4.3.5
+
+### Bug fixes
+
+- The Docker image for Fresco 4.3.4 was never published: the Node.js base image it was built on no longer includes a tool the build needs. Fresco now builds on a fixed Node.js 24 base. This release contains every fix listed under 4.3.4.
+
 ## 4.3.4
 
 ### Bug fixes

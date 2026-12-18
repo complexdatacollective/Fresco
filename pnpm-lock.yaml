@@ -526,7 +526,7 @@ packages:
       react: ^19.3.0
 
   '@codaco/fresco-ui@file:vendor/codaco-fresco-ui-8.1.0.tgz':
-    resolution: {integrity: sha512-xLO3Kd8US1Et85SQfekniuL1T88dt1ZntpkTuRZJ+wZLM4lqhqaxFXR+O13mu8vFGC+CsALiKjma0g4vefG0Cw==, tarball: file:vendor/codaco-fresco-ui-8.1.0.tgz}
+    resolution: {integrity: sha512-bKuLCbW3+2CaCGqXclXmeiKLJkbquvmN25XkJHVC2i/JZPzi9cSZXutuFwlsWjhFSaKK2ywet8u/HLnfh4borA==, tarball: file:vendor/codaco-fresco-ui-8.1.0.tgz}
     version: 8.1.0
     peerDependencies:
       '@base-ui/react': ^1.4.0
@@ -546,7 +546,7 @@ packages:
         optional: true
 
   '@codaco/interview@file:vendor/codaco-interview-11.0.0.tgz':
-    resolution: {integrity: sha512-kCrRdjJnJ1BGYkvMFGyV4lfNjdtClSE8fr+4iN+i8NUf7/8sUt14iO+pgbUBng+UUJ1arzV05pU/PEe/YTkU5Q==, tarball: file:vendor/codaco-interview-11.0.0.tgz}
+    resolution: {integrity: sha512-ZaEgClSZjIyBEBvY3l2Ik2FX1Hj+/NQXz+16BIfC+HjxZHtdcU3A5hIUYmI+JJftWcwGxTUeYm+wsTuSV/FNXA==, tarball: file:vendor/codaco-interview-11.0.0.tgz}
     version: 11.0.0
     peerDependencies:
       '@codaco/fresco-ui': ^8.1.0
@@ -560,7 +560,7 @@ packages:
       tailwindcss: ^4.3.3
 
   '@codaco/network-exporters@file:vendor/codaco-network-exporters-4.0.0.tgz':
-    resolution: {integrity: sha512-7uuF2Kxuttg8U93pvjnAzH+N5oxgNEn7A8Yh+c9g3icFu/eTO5RdWnsW0uhQz79x+IGXpiDfrUV/aDIy8wElmA==, tarball: file:vendor/codaco-network-exporters-4.0.0.tgz}
+    resolution: {integrity: sha512-vKF5d4+WAfyXiswXJsItH6TY6GgdJdDBbaIxpU9eW2BtYBZbxlEaPM6ODj2RKLqPLDzJzEuDaMubZfOtrsi2WQ==, tarball: file:vendor/codaco-network-exporters-4.0.0.tgz}
     version: 4.0.0
     peerDependencies:
       '@codaco/app-i18n': ^0.3.0
@@ -570,11 +570,11 @@ packages:
         optional: true
 
   '@codaco/network-query@file:vendor/codaco-network-query-1.2.6.tgz':
-    resolution: {integrity: sha512-Vw/fETM9ush7z7i6M7F+/H1LYEGmse1HJp8zCe/v9B7o9/jEU2MUnbTwJAr3Sb/vBec4E0fjh4X4f8AJFqAw7w==, tarball: file:vendor/codaco-network-query-1.2.6.tgz}
+    resolution: {integrity: sha512-lfP33g4VbBOm7D+28IwjmuuCyfBHxyWU0Y7wSJ69DokqFdcSMSvbkqeAoyhCq43LVckC2tHHjwzBLfvvr/0Dog==, tarball: file:vendor/codaco-network-query-1.2.6.tgz}
     version: 1.2.6
 
   '@codaco/protocol-utilities@file:vendor/codaco-protocol-utilities-5.0.0.tgz':
-    resolution: {integrity: sha512-fnq4lmhBPnF2XNDpmFAIknnr7D+A28BMfkv68jfTMCakxwvJn1bDzxkgumMSDLcalVqdnRB2OvdtkJhkDhDKTg==, tarball: file:vendor/codaco-protocol-utilities-5.0.0.tgz}
+    resolution: {integrity: sha512-BcD7/FugvmlVFeVorLH4gzfmFb3/Vc5dkB/U0vXSCMGW4oNIw8fo72FTrXfIVjMosQrToi1ugp10aXvTXpOViw==, tarball: file:vendor/codaco-protocol-utilities-5.0.0.tgz}
     version: 5.0.0
     peerDependencies:
       '@codaco/app-i18n': ^0.3.0
@@ -583,7 +583,7 @@ packages:
         optional: true
 
   '@codaco/protocol-validation@file:vendor/codaco-protocol-validation-15.0.0.tgz':
-    resolution: {integrity: sha512-nKekyOaF9lutqXvT/ymIFfETuzpcyT/t1bqExJm3FeT+Dakz0ehI/CPl6RvzuEun1GiVsHlbAekrs1miftMVQg==, tarball: file:vendor/codaco-protocol-validation-15.0.0.tgz}
+    resolution: {integrity: sha512-1M8L9Hc7Qm/NESg2vge8x5+l8/PQCz/3RzLrdk+noQ7Jxt3w3aM5Sw0AVsFKK3kEV1wmV6EI2v8Mh/UfFbRn9w==, tarball: file:vendor/codaco-protocol-validation-15.0.0.tgz}
     version: 15.0.0
     hasBin: true
     peerDependencies:
